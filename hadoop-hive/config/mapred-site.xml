@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<configuration>
+    <property>
+        <name>mapreduce.framework.name</name>
+        <value>yarn</value>
+    </property>
+    <property>
+        <name>mapreduce.application.classpath</name>
+        <value>/home/faruk/opt/hadoop-3.3.6/share/hadoop/mapreduce/*:/home/faruk/opt/hadoop-3.3.6/share/hadoop/mapreduce/lib/*</value>
+    </property>
+    <property>
+        <name>yarn.app.mapreduce.am.resource.memory-mb</name>
+        <value>768</value>
+    </property>
+    <property>
+        <name>yarn.app.mapreduce.am.command-opts</name>
+        <value>-Xmx512m</value>
+    </property>
+    <property>
+        <name>mapreduce.map.resource.memory-mb</name>
+        <value>768</value>
+    </property>
+    <property>
+        <name>mapreduce.reduce.resource.memory-mb</name>
+        <value>768</value>
+    </property>
+    <property>
+        <name>mapreduce.map.java.opts</name>
+        <value>-Xmx512m</value>
+    </property>
+    <property>
+        <name>mapreduce.reduce.java.opts</name>
+        <value>-Xmx512m</value>
+    </property>
+</configuration>
