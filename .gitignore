@@ -1,0 +1,23 @@
+# Anahtar ve gizli bilgiler
+*.pem
+*.ppk
+*.key
+.env
+.env.*
+!.env.example
+*secret*
+*credentials*
+
+# Büyük kurulum arşivleri ve runtime çıktıları
+*.zip
+*.tar.gz
+*.tgz
+*.jar
+*.log
+logs/
+work/
+*_repository/
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
