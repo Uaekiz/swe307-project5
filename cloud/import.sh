@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SWE 307 Project 5 - Cloud DB Import Script (EC2-1 MongoDB & EC2-2 MySQL)
 # Kullanim:
-#   EC2-1 (MongoDB): MONGO_ADMIN_USER=mongoAdmin MONGO_ADMIN_PASS='<sifre>' ./import.sh mongo
+#   EC2-1 (MongoDB): MONGO_ADMIN_USER=mongoAdmin MONGO_ADMIN_PASS='<sifre>' MONGO_NIFI_PASS='<sifre>' ./import.sh mongo
 #   EC2-2 (MySQL)  : MYSQL_NIFI_PASS='<sifre>' ./import.sh mysql
 
 set -euo pipefail
@@ -12,6 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 import_mongo() {
   : "${MONGO_ADMIN_USER:?Hata: MONGO_ADMIN_USER ortam degiskeni tanimlanmali}"
   : "${MONGO_ADMIN_PASS:?Hata: MONGO_ADMIN_PASS ortam degiskeni tanimlanmali}"
+  : "${MONGO_NIFI_PASS:?Hata: MONGO_NIFI_PASS ortam degiskeni tanimlanmali}"
 
   local csv_file="${EXPENSE_CSV:-/home/ubuntu/expense.csv}"
   if [[ ! -f "$csv_file" ]]; then
@@ -28,9 +29,22 @@ import_mongo() {
     --drop \
     --file="$csv_file"
 
-  echo "[MongoDB] Kayit sayisi dogrulaniyor..."
+  echo "[MongoDB] Salt okunur nifi_reader kullanicisi ve kayit sayisi dogrulaniyor..."
+  export MONGO_NIFI_PASS
   mongosh "mongodb://${MONGO_ADMIN_USER}:${MONGO_ADMIN_PASS}@localhost:27017/big25?authSource=admin" \
-    --quiet --eval "print('big25.expense count:', db.expense.countDocuments());"
+    --quiet --eval '
+      if (!db.getUser("nifi_reader")) {
+        db.createUser({
+          user: "nifi_reader",
+          pwd: process.env.MONGO_NIFI_PASS,
+          roles: [{ role: "read", db: "big25" }]
+        });
+        print("nifi_reader kullanicisi olusturuldu.");
+      } else {
+        print("nifi_reader kullanicisi zaten mevcut, atlaniyor.");
+      }
+      print("big25.expense count:", db.expense.countDocuments());
+    '
 }
 
 import_mysql() {
@@ -50,12 +64,12 @@ import_mysql() {
   echo "[MySQL] schema.sql uygulaniyor..."
   sudo mysql < "$schema_file"
 
-  echo "[MySQL] dept.csv ve emp.csv yukleniyor..."
-  sudo mysql --local-infile=1 << 'SQL_EOF'
+  echo "[MySQL] $dept_csv ve $emp_csv yukleniyor..."
+  sed -e "s|__DEPT_CSV__|${dept_csv}|g" -e "s|__EMP_CSV__|${emp_csv}|g" << 'SQL_EOF' | sudo mysql --local-infile=1
 SET GLOBAL local_infile = 1;
 USE big25;
 
-LOAD DATA LOCAL INFILE '/home/ubuntu/dept.csv'
+LOAD DATA LOCAL INFILE '__DEPT_CSV__'
 INTO TABLE dept
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY ''
 LINES TERMINATED BY '\n'
@@ -66,7 +80,7 @@ SET
     dname  = TRIM(@dname),
     loc    = TRIM(REPLACE(@loc, '\r', ''));
 
-LOAD DATA LOCAL INFILE '/home/ubuntu/emp.csv'
+LOAD DATA LOCAL INFILE '__EMP_CSV__'
 INTO TABLE emp
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"' ESCAPED BY ''
 LINES TERMINATED BY '\n'
