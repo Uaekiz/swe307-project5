@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<configuration>
+    <property>
+        <name>fs.defaultFS</name>
+        <value>hdfs://127.0.0.1:19000</value>
+    </property>
+    <property>
+        <name>hadoop.tmp.dir</name>
+        <value>/home/faruk/swe307-project5-runtime/data/tmp</value>
+    </property>
+    <property>
+        <name>hadoop.proxyuser.faruk.hosts</name>
+        <value>127.0.0.1,127.0.1.1,::1</value>
+    </property>
+    <property>
+        <name>hadoop.proxyuser.faruk.users</name>
+        <value>faruk</value>
+    </property>
+</configuration>

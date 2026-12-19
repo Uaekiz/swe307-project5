@@ -1,0 +1,5 @@
+/config/hive-site.xml
+/config/env.sh
+*.pid
+*.out
+/runtime/
