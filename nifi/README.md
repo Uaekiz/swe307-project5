@@ -31,7 +31,7 @@ HDFS'deki 3 dosya Apache Hive 4.0.1 üzerinde `STORED AS JSONFILE` harici tablol
 - `expense`: **176** satır, `SUM(payment) = 154976.50`
 
 ## `flow.json` Yeniden İçe Aktarma Notu
-Güvenlik gereği `flow.json` içindeki gerçek IP, kullanıcı adı ve parolalar yer tutucularla (`<MYSQL_HOST>`, `<MONGO_URI>` vb.) değiştirilmiştir. Akış başka bir NiFi örneğine aktarılırsa:
+Güvenlik gereği `flow.json` içindeki gerçek IP, kullanıcı adı ve parolalar yer tutucularla (`<MYSQL_HOST>`, `<MONGO_PASSWORD>` vb.) değiştirilmiştir. Akış başka bir NiFi örneğine aktarılırsa:
 1. `Project5_ETL` → **Configure → Controller Services** ekranından `DBCPConnectionPool` ve `MongoDBControllerService` bağlantı bilgilerini yerel olarak doldurun.
 2. 4 Controller Service'i **Enable** (`Service only`) yapın.
 3. `Set_Filename_*` ve `Load_HDFS_*` işlemcilerini başlatıp (`Start`), 3 `Extract_*` işlemcisini **Run Once** ile çalıştırın.
